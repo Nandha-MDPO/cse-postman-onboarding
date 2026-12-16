@@ -3,6 +3,7 @@ info:
   title: Payment Processing API - Refund Service
   description: |
     Comprehensive API for managing payment refunds in a financial services platform.
+    Supports partial and full refund flows with real-time status tracking.
     This API handles refund creation, status tracking, cancellation, and reporting for
     payment transactions processed through the authorization and capture workflow.
     

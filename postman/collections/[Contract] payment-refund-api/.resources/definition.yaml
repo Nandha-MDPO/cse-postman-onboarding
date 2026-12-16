@@ -6089,7 +6089,7 @@ scripts:
       }
     language: text/javascript
 auth:
-  - id: cbb74006-7ca3-4737-a120-2e99466d8abf
+  - id: ad68a9fb-b48f-44e9-88de-bd8b74ce9dc4
     type: oauth2
     name: oauth2 auth
     credentials:

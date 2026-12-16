@@ -13,10 +13,10 @@ on:
         default: 'false'
         type: boolean
 
-# Required for the action to push back resources.yaml and the generated CI workflow
+# contents: write lets the action push back resources.yaml
+# actions: write is needed only if generate-ci-workflow is true (we disable it below)
 permissions:
   contents: write
-  actions: write
 
 jobs:
   # ─────────────────────────────────────────────────────────────
@@ -67,6 +67,10 @@ jobs:
           # Skip the action's built-in runner to avoid connection failures
           # against the unreachable example.com backends.
           skip-built-in-tests: 'true'
+          # Disable generated CI workflow — GITHUB_TOKEN lacks `workflows` write
+          # permission required to push .github/workflows/ci.yml. The smoke-test
+          # job below handles collection runs directly.
+          generate-ci-workflow: 'false'
           # Detect breaking changes on subsequent spec updates
           breaking-change-mode: previous-spec
           postman-api-key:      ${{ secrets.POSTMAN_API_KEY }}

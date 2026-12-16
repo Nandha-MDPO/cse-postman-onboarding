@@ -19,7 +19,7 @@ description: |-
 variables:
   baseUrl: https://api.payments.example.com/v2
 auth:
-  - id: bc4d7b55-bd28-4601-b38a-613aae3216c6
+  - id: 13c73682-a684-42c4-b99e-a87027600ebf
     type: oauth2
     name: oauth2 auth
     credentials:

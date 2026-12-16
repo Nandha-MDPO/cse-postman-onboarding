@@ -16,6 +16,7 @@ method: POST
 headers:
   Content-Type: application/json
   Accept: application/json
+  x-mock-response-code: "201"
 body:
   type: json
   content: |-

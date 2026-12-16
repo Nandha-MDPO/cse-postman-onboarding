@@ -1,0 +1,16 @@
+version: 2
+workspace:
+  id: ac7bd094-befe-41b7-848c-c8af4ce90444
+canonical:
+  collections:
+    ../postman/collections/payment-refund-api: 60914415-0406533c-77bd-543d-918b-998d6908a08e
+    ../postman/collections/[Smoke] payment-refund-api: 60914415-424f9df5-d523-5d67-877c-3bf46c1230e2
+    ../postman/collections/[Contract] payment-refund-api: 60914415-1545f687-1e1b-557d-b4c6-df8db474d338
+  environments:
+    ../postman/environments/payment-refund-api - prod.environment.yaml: 60914415-7ecac65e-a363-4019-bcb9-4985a11b5548
+    ../postman/environments/payment-refund-api - uat.environment.yaml: 60914415-e290ccf6-2f0d-4659-ad3a-40e0edc0d42e
+    ../postman/environments/payment-refund-api - qa.environment.yaml: 60914415-2ded230e-4536-4a7f-ade8-c21cf939d04e
+    ../postman/environments/payment-refund-api - dev.environment.yaml: 60914415-c49ad640-fd3b-4bb2-978d-28f357efa213
+  specs:
+    spec-url:https://raw.githubusercontent.com/Nandha-MDPO/cse-postman-onboarding/main/specs/payment-refund-api-openapi.yaml: 8006fab6-99da-4ac1-a56c-f76ea1326fff
+    ../specs/payment-refund-api-openapi.yaml: 8006fab6-99da-4ac1-a56c-f76ea1326fff

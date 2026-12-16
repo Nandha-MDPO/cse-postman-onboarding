@@ -164,9 +164,9 @@ jobs:
         env:
           COLLECTIONS_JSON: ${{ needs.onboard.outputs.collections-json }}
           MOCK_ENV_UID:     ${{ needs.onboard.outputs.mock-environment-uid }}
-          # Dummy token satisfies the contract collection's credential-presence assertions
-          # against the mock server (mock ignores auth; swap for a real token for real backends)
-          BEARER_TOKEN:     'ci-mock-only'
+          # Structurally valid JWT satisfies the RFC-format assertion against the mock
+          # (mock ignores auth; swap for a real token when targeting real backends)
+          BEARER_TOKEN:     'eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJjaS1kZW1vIiwiaWF0IjoxNzAwMDAwMDAwLCJleHAiOjk5OTk5OTk5OTksInNjb3BlIjoicmVmdW5kczpyZWFkIHJlZnVuZHM6d3JpdGUifQ.cGxhY2Vob2xkZXItc2lnbmF0dXJlLW5vdC12YWxpZGF0ZWQtYnktbW9jaw'
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/postman-junit"

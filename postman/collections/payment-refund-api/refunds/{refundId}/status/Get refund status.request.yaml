@@ -1,0 +1,19 @@
+$kind: http-request
+id: c6e6a49f-aea8-4f2a-8a9a-776c195d2d72
+description: |
+  Retrieves the current status of a refund. This is a lightweight endpoint
+  optimized for frequent polling. Returns minimal data compared to the full
+  refund details endpoint.
+url: "{{baseUrl}}/refunds/:refundId/status"
+method: GET
+headers:
+  Accept: application/json
+pathVariables:
+  - key: refundId
+    value: rfnd_abc123def456
+    description: Unique identifier for the refund
+body:
+  type: text
+  content: ""
+examples: ./.resources/Get refund status.resources/examples
+order: 1000

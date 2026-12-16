@@ -1,0 +1,52 @@
+$kind: http-example
+id: e9ebda86-5f73-469f-bf8f-0ce20113c0b2
+request:
+  url: "{{baseUrl}}/refunds?transactionId=txn_1234567890abcdef&status=pending&startDate=2024-01-01T00:00:00Z&endDate=2024-01-31T23:59:59Z&page=1&pageSize=20"
+  method: GET
+  headers:
+    - key: Accept
+      value: application/json
+    - key: Authorization
+      value: <token>
+      description: "Added as a part of security scheme: oauth2"
+  queryParams:
+    - key: transactionId
+      value: txn_1234567890abcdef
+      description: Filter refunds by transaction ID
+    - key: status
+      value: pending
+      description: Filter refunds by status
+    - key: startDate
+      value: 2024-01-01T00:00:00Z
+      description: Filter refunds created on or after this date
+    - key: endDate
+      value: 2024-01-31T23:59:59Z
+      description: Filter refunds created on or before this date
+    - key: page
+      value: "1"
+      description: Page number for pagination (1-based)
+    - key: pageSize
+      value: "20"
+      description: Number of items per page
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 400
+  statusText: Bad Request
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "error": "VALIDATION_ERROR",
+        "message": "Invalid request parameters",
+        "details": {
+          "field": "transactionId",
+          "issue": "Invalid format"
+        },
+        "code": "VALIDATION_ERROR",
+        "timestamp": "2024-01-15T10:30:00Z"
+      }
+order: 2000

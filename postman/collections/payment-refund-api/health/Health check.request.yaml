@@ -1,0 +1,14 @@
+$kind: http-request
+id: 850f78fd-33ab-4943-b6f9-ffb4b3c3684a
+description: |
+  Returns the health status of the refund service. Useful for monitoring
+  and load balancer health checks.
+url: "{{baseUrl}}/health"
+method: GET
+headers:
+  Accept: application/json
+body:
+  type: text
+  content: ""
+examples: ./.resources/Health check.resources/examples
+order: 1000

@@ -1,0 +1,34 @@
+$kind: http-request
+id: 3b6d65a1-3cb9-42a2-9ceb-59938d9c8a43
+description: |
+  Retrieves a paginated list of refunds. Supports filtering by transaction ID,
+  status, date range, and amount range. Results are sorted by creation date
+  in descending order (newest first).
+url: "{{baseUrl}}/refunds?transactionId=txn_1234567890abcdef&status=pending&startDate=2024-01-01T00:00:00Z&endDate=2024-01-31T23:59:59Z&page=1&pageSize=20"
+method: GET
+headers:
+  Accept: application/json
+queryParams:
+  - key: transactionId
+    value: txn_1234567890abcdef
+    description: Filter refunds by transaction ID
+  - key: status
+    value: pending
+    description: Filter refunds by status
+  - key: startDate
+    value: 2024-01-01T00:00:00Z
+    description: Filter refunds created on or after this date
+  - key: endDate
+    value: 2024-01-31T23:59:59Z
+    description: Filter refunds created on or before this date
+  - key: page
+    value: "1"
+    description: Page number for pagination (1-based)
+  - key: pageSize
+    value: "20"
+    description: Number of items per page
+body:
+  type: text
+  content: ""
+examples: ./.resources/List refunds.resources/examples
+order: 3000

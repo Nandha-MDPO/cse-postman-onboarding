@@ -1,4 +1,5 @@
 $kind: http-request
+id: d20a438b-02b0-4620-a13d-82c3f09d3c32
 description: |
   Retrieves the current status of a refund. This is a lightweight endpoint
   optimized for frequent polling. Returns minimal data compared to the full
@@ -10,7 +11,6 @@ headers:
 pathVariables:
   - key: refundId
     value: rfnd_abc123def456
-    disabled: false
     description: Unique identifier for the refund
 body:
   type: text
@@ -43,6 +43,5 @@ scripts:
           }
       });
     language: text/javascript
-settings: {}
 examples: ./.resources/Get refund status.resources/examples
 order: 1000

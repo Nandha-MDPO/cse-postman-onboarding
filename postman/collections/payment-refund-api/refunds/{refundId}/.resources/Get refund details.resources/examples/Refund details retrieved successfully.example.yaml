@@ -1,5 +1,4 @@
 $kind: http-example
-id: 5bb25ce5-3258-4529-9a9d-6a0c688b9159
 request:
   url: "{{baseUrl}}/refunds/:refundId"
   method: GET
@@ -12,6 +11,7 @@ request:
   pathVariables:
     - key: refundId
       value: rfnd_abc123def456
+      disabled: false
       description: Unique identifier for the refund
   body:
     type: text

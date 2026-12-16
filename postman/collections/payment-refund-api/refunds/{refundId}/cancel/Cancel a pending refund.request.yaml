@@ -1,5 +1,4 @@
 $kind: http-request
-id: 7c08a631-a3ae-4ce8-91bb-e93389f28829
 description: |
   Cancels a refund that is in 'pending' status. Once a refund has started
   processing or is completed, it cannot be cancelled. The refund will be
@@ -12,6 +11,7 @@ headers:
 pathVariables:
   - key: refundId
     value: rfnd_abc123def456
+    disabled: false
     description: Unique identifier for the refund
 body:
   type: json
@@ -19,5 +19,6 @@ body:
     {
       "reason": "Customer changed mind and wants to keep the item"
     }
+settings: {}
 examples: ./.resources/Cancel a pending refund.resources/examples
 order: 1000

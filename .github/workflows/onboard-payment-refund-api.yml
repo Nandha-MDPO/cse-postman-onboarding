@@ -77,6 +77,26 @@ jobs:
           postman-access-token: ${{ secrets.POSTMAN_ACCESS_TOKEN }}
           github-token:         ${{ github.token }}
 
+      # The action creates the mock server linked to a runtime environment (dev).
+      # For Postman mock matching to resolve {{baseUrl}}, the mock must be linked
+      # to the dedicated mock environment whose baseUrl = the mock URL itself.
+      - name: Link mock server to mock environment
+        if: steps.onboard.outputs.mock-url != ''
+        env:
+          MOCK_URL:         ${{ steps.onboard.outputs.mock-url }}
+          MOCK_ENV_UID:     ${{ steps.onboard.outputs.mock-environment-uid }}
+          POSTMAN_API_KEY:  ${{ secrets.POSTMAN_API_KEY }}
+        run: |
+          set -euo pipefail
+          MOCK_ID="${MOCK_URL#https://}"
+          MOCK_ID="${MOCK_ID%.mock.pstmn.io}"
+          echo "Linking mock $MOCK_ID → environment $MOCK_ENV_UID"
+          curl -fsSL -X PUT "https://api.getpostman.com/mocks/${MOCK_ID}" \
+            -H "x-api-key: $POSTMAN_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d "{\"mock\":{\"environment\":\"${MOCK_ENV_UID}\"}}" \
+            | jq -r '"Mock environment linked: \(.mock.environment)"'
+
       - name: Write job summary
         env:
           WORKSPACE_ID:    ${{ steps.onboard.outputs.workspace-id }}

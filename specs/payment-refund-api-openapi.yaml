@@ -70,10 +70,9 @@ paths:
               $ref: '#/components/schemas/CreateRefundRequest'
             examples:
               full_refund:
-                summary: Full refund example
+                summary: Full refund example (amount omitted = full refund)
                 value:
                   transactionId: "txn_1234567890abcdef"
-                  amount: null
                   reason: "Customer requested refund"
                   notifyCustomer: true
                   metadata:

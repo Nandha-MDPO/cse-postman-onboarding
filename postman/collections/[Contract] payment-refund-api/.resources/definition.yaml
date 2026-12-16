@@ -6089,11 +6089,8 @@ scripts:
       }
     language: text/javascript
 auth:
-  - id: 3cba1a74-a32d-435e-b941-dae6c64cb11b
-    type: oauth2
-    name: oauth2 auth
+  - id: 0626aad3-5d28-40cb-b462-203321e9cd02
+    type: bearer
+    name: bearer auth
     credentials:
-      accessTokenUrl: https://auth.example.com/oauth2/token
-      authUrl: https://auth.example.com/oauth2/authorize
-      scope: refunds:read refunds:write refunds:admin
-      grant_type: authorization_code
+      token: "{{bearerToken}}"

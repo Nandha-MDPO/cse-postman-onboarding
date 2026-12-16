@@ -1,0 +1,177 @@
+name: Onboard Payment Refund API
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'specs/payment-refund-api-openapi.yaml'
+  workflow_dispatch:
+    inputs:
+      force_refresh:
+        description: 'Force re-onboarding even without spec changes'
+        required: false
+        default: 'false'
+        type: boolean
+
+# Required for the action to push back resources.yaml and the generated CI workflow
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  # ─────────────────────────────────────────────────────────────
+  # Phase 1: Bootstrap workspace, upload spec, generate collections
+  # ─────────────────────────────────────────────────────────────
+  onboard:
+    runs-on: ubuntu-latest
+    outputs:
+      workspace-id:            ${{ steps.onboard.outputs.workspace-id }}
+      workspace-url:           ${{ steps.onboard.outputs.workspace-url }}
+      spec-id:                 ${{ steps.onboard.outputs.spec-id }}
+      collections-json:        ${{ steps.onboard.outputs.collections-json }}
+      environment-uids-json:   ${{ steps.onboard.outputs.environment-uids-json }}
+      mock-url:                ${{ steps.onboard.outputs.mock-url }}
+      mock-environment-uid:    ${{ steps.onboard.outputs.mock-environment-uid }}
+      mock-environment-status: ${{ steps.onboard.outputs.mock-environment-status }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Onboard Payment Refund API into Postman
+        id: onboard
+        uses: postman-cs/postman-api-onboarding-action@v4
+        with:
+          project-name: payment-refund-api
+          # spec-url: publicly fetchable raw URL used for Spec Hub upload
+          # spec-path: repo-relative path used for resource tracking and breaking-change detection
+          spec-url: >-
+            https://raw.githubusercontent.com/${{ github.repository }}/${{ github.ref_name }}/specs/payment-refund-api-openapi.yaml
+          spec-path: specs/payment-refund-api-openapi.yaml
+          domain: payments
+          # Four runtime environments matching the servers block in the spec
+          environments-json: '["prod","uat","qa","dev"]'
+          env-runtime-urls-json: >-
+            {
+              "prod": "https://api.payments.example.com/v2",
+              "uat":  "https://api-uat.payments.example.com/v2",
+              "qa":   "https://api-qa.payments.example.com/v2",
+              "dev":  "https://api-dev.payments.example.com/v2"
+            }
+          # Create a dedicated Postman mock server + environment.
+          # Allows validating the generated collections without needing the
+          # real AWS Lambda / API Gateway backends.
+          mock-environment-enabled: 'true'
+          mock-visibility: public
+          # OAuth2 / JWT token minting happens in the smoke-test job below.
+          # Skip the action's built-in runner to avoid connection failures
+          # against the unreachable example.com backends.
+          skip-built-in-tests: 'true'
+          # Detect breaking changes on subsequent spec updates
+          breaking-change-mode: previous-spec
+          postman-api-key:      ${{ secrets.POSTMAN_API_KEY }}
+          postman-access-token: ${{ secrets.POSTMAN_ACCESS_TOKEN }}
+          github-token:         ${{ github.token }}
+
+      - name: Write job summary
+        env:
+          WORKSPACE_ID:    ${{ steps.onboard.outputs.workspace-id }}
+          WORKSPACE_URL:   ${{ steps.onboard.outputs.workspace-url }}
+          SPEC_ID:         ${{ steps.onboard.outputs.spec-id }}
+          MOCK_URL:        ${{ steps.onboard.outputs.mock-url }}
+          COLLECTIONS:     ${{ steps.onboard.outputs.collections-json }}
+        run: |
+          cat >> "$GITHUB_STEP_SUMMARY" <<EOF
+          ## Postman Onboarding — Payment Refund API
+
+          | Resource | Value |
+          |---|---|
+          | Workspace | [${WORKSPACE_ID}](${WORKSPACE_URL}) |
+          | Spec ID | \`${SPEC_ID}\` |
+          | Mock URL | \`${MOCK_URL}\` |
+          | Collections JSON | \`${COLLECTIONS}\` |
+          EOF
+
+  # ─────────────────────────────────────────────────────────────
+  # Phase 2: Run smoke + contract suites against the Postman mock
+  #
+  # The payment API uses OAuth2 (external partners) / JWT (internal).
+  # We target the Postman mock server so this job stays green before
+  # the real AWS endpoints are reachable from CI.
+  # Swap MOCK_ENV_UID for a prod/uat environment UID once real backends
+  # are accessible, and uncomment the bearer-token minting step.
+  # ─────────────────────────────────────────────────────────────
+  smoke-test:
+    runs-on: ubuntu-latest
+    needs: onboard
+    if: needs.onboard.outputs.mock-environment-uid != ''
+
+    steps:
+      - name: Checkout repository (includes resources.yaml pushed by onboard job)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Install Postman CLI
+        run: curl -fsSL https://dl-cli.pstmn.io/install/unix.sh | sh
+
+      - name: Login to Postman CLI
+        env:
+          POSTMAN_API_KEY: ${{ secrets.POSTMAN_API_KEY }}
+        run: postman login --with-api-key "$POSTMAN_API_KEY"
+
+      # ── Bearer-token injection (uncomment for real backends) ────
+      # - name: Mint OAuth2 bearer token
+      #   id: auth
+      #   env:
+      #     CLIENT_ID:     ${{ secrets.PAYMENT_API_CLIENT_ID }}
+      #     CLIENT_SECRET: ${{ secrets.PAYMENT_API_CLIENT_SECRET }}
+      #     TOKEN_URL:     https://auth.example.com/oauth/token
+      #   run: |
+      #     TOKEN=$(curl -fsSL -X POST "$TOKEN_URL" \
+      #       --data-urlencode "grant_type=client_credentials" \
+      #       --data-urlencode "client_id=$CLIENT_ID" \
+      #       --data-urlencode "client_secret=$CLIENT_SECRET" \
+      #       | jq -r '.access_token')
+      #     echo "BEARER_TOKEN=$TOKEN" >> "$GITHUB_ENV"
+      # ───────────────────────────────────────────────────────────
+
+      - name: Run smoke and contract suites against mock
+        env:
+          COLLECTIONS_JSON: ${{ needs.onboard.outputs.collections-json }}
+          MOCK_ENV_UID:     ${{ needs.onboard.outputs.mock-environment-uid }}
+          BEARER_TOKEN:     ''
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/postman-junit"
+
+          SMOKE=$(printf '%s' "$COLLECTIONS_JSON"    | jq -r '.smoke    // empty')
+          CONTRACT=$(printf '%s' "$COLLECTIONS_JSON" | jq -r '.contract // empty')
+
+          run_collection() {
+            local label="$1" uid="$2"
+            if [ -z "$uid" ]; then
+              echo "::warning::$label collection UID not found in collections-json — skipping"
+              return 0
+            fi
+            echo "::group::Running $label collection ($uid)"
+            local extra_vars=()
+            [ -n "$BEARER_TOKEN" ] && extra_vars+=(--env-var "bearerToken=$BEARER_TOKEN")
+            postman collection run "$uid" \
+              -e "$MOCK_ENV_UID" \
+              "${extra_vars[@]}" \
+              --reporters cli,junit \
+              --reporter-junit-export "$RUNNER_TEMP/postman-junit/${label}.xml"
+            echo "::endgroup::"
+          }
+
+          run_collection smoke    "$SMOKE"
+          run_collection contract "$CONTRACT"
+
+      - name: Upload JUnit test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: postman-results-payment-refund-api
+          path: ${{ runner.temp }}/postman-junit/*.xml
+          if-no-files-found: ignore

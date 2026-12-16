@@ -1,0 +1,88 @@
+name: exercise-onboard-service
+description: Composite action wrapping the upstream onboarding flow for the CSE exercise.
+
+# Bug fixed vs. the original starter:
+#   Original: spec-url: ${{ inputs.spec-path }}  <-- passes local path as URL (wrong)
+#   Fixed:    spec-url: ${{ inputs.spec-url }}    <-- passes the actual raw HTTPS URL
+
+inputs:
+  project-name:
+    description: Service project name used across the onboarding flow.
+    required: true
+  spec-url:
+    description: Raw HTTPS URL for the OpenAPI document (used for Spec Hub upload).
+    required: false
+  spec-path:
+    description: Repo-relative path to the OpenAPI document (used for resource tracking).
+    required: true
+  domain:
+    description: Optional business domain label.
+    required: false
+  requester-email:
+    description: Optional requester email for audit context.
+    required: false
+  postman-api-key:
+    description: Postman API key (PMAK).
+    required: true
+  postman-access-token:
+    description: Postman access token (session-scoped). At least one of PMAK or token required.
+    required: false
+  github-token:
+    description: GitHub token used for repo variable writes and generated commits.
+    required: false
+  environments-json:
+    description: JSON array of environment slugs to materialise.
+    required: false
+    default: '["prod"]'
+  env-runtime-urls-json:
+    description: JSON map of environment slug to runtime base URL.
+    required: false
+    default: '{}'
+  mock-environment-enabled:
+    description: Create a dedicated mock server and validation environment.
+    required: false
+    default: 'false'
+  skip-built-in-tests:
+    description: Skip built-in smoke/contract runner (use when auth setup is deferred).
+    required: false
+    default: 'false'
+
+outputs:
+  workspace-id:
+    description: Postman workspace ID.
+    value: ${{ steps.onboard.outputs.workspace-id }}
+  workspace-url:
+    description: Postman workspace URL.
+    value: ${{ steps.onboard.outputs.workspace-url }}
+  collections-json:
+    description: JSON summary of generated collections.
+    value: ${{ steps.onboard.outputs.collections-json }}
+  environment-uids-json:
+    description: JSON map of environment slug to Postman environment UID.
+    value: ${{ steps.onboard.outputs.environment-uids-json }}
+  mock-url:
+    description: Mock server URL.
+    value: ${{ steps.onboard.outputs.mock-url }}
+  mock-environment-uid:
+    description: Mock validation environment UID.
+    value: ${{ steps.onboard.outputs.mock-environment-uid }}
+
+runs:
+  using: composite
+  steps:
+    - name: Onboard service into Postman
+      id: onboard
+      uses: postman-cs/postman-api-onboarding-action@v4
+      with:
+        project-name:             ${{ inputs.project-name }}
+        spec-url:                 ${{ inputs.spec-url }}
+        spec-path:                ${{ inputs.spec-path }}
+        domain:                   ${{ inputs.domain }}
+        requester-email:          ${{ inputs.requester-email }}
+        environments-json:        ${{ inputs.environments-json }}
+        env-runtime-urls-json:    ${{ inputs.env-runtime-urls-json }}
+        mock-environment-enabled: ${{ inputs.mock-environment-enabled }}
+        skip-built-in-tests:      ${{ inputs.skip-built-in-tests }}
+        postman-api-key:          ${{ inputs.postman-api-key }}
+        postman-access-token:     ${{ inputs.postman-access-token }}
+        github-token:             ${{ inputs.github-token }}

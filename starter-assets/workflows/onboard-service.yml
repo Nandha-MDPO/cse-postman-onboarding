@@ -1,0 +1,50 @@
+name: Onboard Service (generic starter)
+
+on:
+  workflow_dispatch:
+    inputs:
+      project_name:
+        description: Service project name
+        required: true
+      spec_url:
+        description: Raw HTTPS URL for the OpenAPI document
+        required: true
+      spec_path:
+        description: Repo-relative path to the local spec file
+        required: true
+      domain:
+        description: Business domain label (e.g. payments, lending, insurance)
+        required: false
+      requester_email:
+        description: Requester email for audit context
+        required: false
+      environments:
+        description: 'JSON array of environment slugs (e.g. ["prod","staging","dev"])'
+        required: false
+        default: '["prod"]'
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  onboard:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Run onboarding flow
+        uses: ./starter-assets/actions/onboard-service
+        with:
+          project-name:             ${{ inputs.project_name }}
+          spec-url:                 ${{ inputs.spec_url }}
+          spec-path:                ${{ inputs.spec_path }}
+          domain:                   ${{ inputs.domain }}
+          requester-email:          ${{ inputs.requester_email }}
+          environments-json:        ${{ inputs.environments }}
+          mock-environment-enabled: 'true'
+          skip-built-in-tests:      'true'
+          postman-api-key:          ${{ secrets.POSTMAN_API_KEY }}
+          postman-access-token:     ${{ secrets.POSTMAN_ACCESS_TOKEN }}
+          github-token:             ${{ github.token }}
